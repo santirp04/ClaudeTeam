@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaudeTeam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar">
+      <div id="sidebar-inner">
+
+        <div id="sidebar-header">
+          <div id="sidebar-title">
+            <span class="title-icon">◆</span>
+            <span class="title-text">ClaudeTeam</span>
+          </div>
+          <button id="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg class="chevron-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="sidebar-content">
+
+          <!-- MODE SELECTOR -->
+          <div class="section">
+            <div class="section-label">Mode</div>
+            <div id="mode-selector">
+              <button class="mode-btn active" data-mode="hierarchical">Hierarchical</button>
+              <button class="mode-btn" data-mode="peer">Peer</button>
+              <button class="mode-btn" data-mode="debate">Debate</button>
+            </div>
+          </div>
+
+          <!-- DEBATE OPTIONS (shown only in debate mode) -->
+          <div id="debate-options" class="section hidden">
+            <div class="section-label">Debate Phases</div>
+            <div id="phase-selector">
+              <button class="phase-btn active" data-phases="2">2</button>
+              <button class="phase-btn" data-phases="3">3</button>
+              <button class="phase-btn" data-phases="4">4</button>
+              <button class="phase-btn" data-phases="5">5</button>
+            </div>
+            <div class="phase-hint">Phase 1: positions · Phase 2+: rebuttals</div>
+          </div>
+
+          <!-- AGENTS -->
+          <div class="section">
+            <div class="section-label-row">
+              <div class="section-label">Agents</div>
+              <span id="agent-count" class="badge">0</span>
+            </div>
+            <div id="agent-list"></div>
+            <button id="add-agent-btn">
+              <span class="plus-icon">+</span> Add Agent
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main id="main">
+
+      <!-- STATUS BAR -->
+      <div id="status-bar">
+        <div id="status-indicator">
+          <span id="status-dot" class="dot disconnected"></span>
+          <span id="status-text">Disconnected</span>
+        </div>
+        <div id="status-right">
+          <span id="model-info" class="status-meta"></span>
+        </div>
+      </div>
+
+      <!-- TERMINAL OUTPUT -->
+      <div id="terminal-wrapper">
+        <div id="terminal">
+          <div class="welcome-block">
+            <pre class="welcome-mascot">  ≋  ≋  ≋  ≋  ≋  ≋  ≋
+ ╭─────────────────────╮
+ │  ◆  ClaudeTeam  ◆  │
+ │  ≋  multi-agent  ≋  │
+ ╰─────────────────────╯
+  ≋  ≋  ≋  ≋  ≋  ≋  ≋</pre>
+            <div class="welcome-line" style="margin-top: 8px;">
+              <span class="muted">Configure your agent team in the sidebar,</span>
+            </div>
+            <div class="welcome-line">
+              <span class="muted">then type a prompt and press </span><span class="kbd">Enter</span><span class="muted"> to run.</span>
+            </div>
+            <div class="welcome-line" style="margin-top:4px">
+              <span class="muted dim">Modes: </span>
+              <span class="accent">hierarchical</span><span class="muted dim"> · </span>
+              <span class="accent">peer</span><span class="muted dim"> · </span>
+              <span class="accent">debate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INPUT BAR -->
+      <div id="input-bar">
+        <div id="input-inner">
+          <span id="prompt-symbol">&gt;</span>
+          <textarea
+            id="prompt-input"
+            placeholder="Enter your prompt..."
+            rows="1"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+          ></textarea>
+          <button id="run-btn" class="run-btn" title="Run (Enter)">
+            <span id="run-btn-label">Run</span>
+          </button>
+        </div>
+        <div id="input-hint">
+          <span class="hint-item"><kbd>Enter</kbd> run</span>
+          <span class="hint-sep">·</span>
+          <span class="hint-item"><kbd>Shift+Enter</kbd> newline</span>
+          <span class="hint-sep">·</span>
+          <span class="hint-item"><kbd>Ctrl+L</kbd> clear</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- AGENT CARD TEMPLATE -->
+  <template id="agent-card-template">
+    <div class="agent-card" data-agent-id="">
+      <div class="agent-card-header">
+        <div class="agent-card-left">
+          <div class="agent-color-bar"></div>
+          <input class="agent-name-input" type="text" placeholder="Agent name" spellcheck="false" />
+        </div>
+        <div class="agent-card-right">
+          <span class="role-badge"></span>
+          <button class="agent-delete-btn" title="Remove agent">
+            <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="agent-card-body">
+        <select class="model-select">
+          <option value="claude-opus-4-6">claude-opus-4-6</option>
+          <option value="claude-sonnet-4-6" selected>claude-sonnet-4-6</option>
+          <option value="claude-haiku-4-5">claude-haiku-4-5</option>
+        </select>
+        <div class="prompt-toggle" role="button" tabindex="0">
+          <span class="prompt-toggle-icon">▸</span>
+          <span class="prompt-toggle-label">System Prompt</span>
+        </div>
+        <div class="system-prompt-wrapper collapsed">
+          <textarea class="system-prompt-input" placeholder="System prompt (optional)..." rows="3" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
